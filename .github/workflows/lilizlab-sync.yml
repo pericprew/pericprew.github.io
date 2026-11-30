@@ -1,0 +1,114 @@
+# 每天一次，接在「App Store ratings」之後：把 lilizlab.com 上每個 App 的狀態（開發中 → 已上架）、
+# App Store 按鈕、版本、圖示、截圖與星等，跟 App Store（台灣、美國、日本）同步。
+#
+# 為什麼放在這裡：公開 repo 的 GitHub Actions 完全免費、沒有每月額度上限，不會被其他 App 的建置用完。
+# 網站原始碼在私有 repo pericprew/lilizlab-site，這裡用一把「只能寫入那個 repo」的 token
+# （Secret：LILIZLAB_SITE_TOKEN）把它拉下來、跑同步、先完整建置確認沒壞，再推回 main → Cloudflare Pages 自動部署。
+#
+# 這裡的執行紀錄是公開的：只印出「幾項變動」，App 名稱與細節寫在 lilizlab-site 的 commit 訊息裡，建置過程不印出來。
+# 不開放 pull_request 觸發，別人無法用 PR 碰到 token。
+name: lilizlab.com App Store sync
+
+on:
+  workflow_run:
+    workflows: ["App Store ratings"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "測試模式：結果推到 lilizlab-site 的 store-sync-test 分支（強制重抓 Qamariya、星願少女的圖示與截圖），不動正式網站"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lilizlab-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      STORE_SYNC_PUBLIC_LOG: "1"
+      BRANCH: ${{ inputs.test && 'store-sync-test' || 'main' }}
+    steps:
+      - name: Get the site (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: pericprew/lilizlab-site
+          token: ${{ secrets.LILIZLAB_SITE_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          path: site
+
+      - name: Get today's ratings snapshot (this repo)
+        uses: actions/checkout@v4
+        with:
+          path: stats
+          sparse-checkout: liliz-stats
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet pillow numpy pyyaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Sync with the App Store (TW / US / JP)
+        working-directory: site
+        run: python scripts/store-sync.py ${{ inputs.test && '--debug --force-media qamariya,starlit-city' || '' }}
+
+      - name: Star ratings
+        working-directory: site
+        env:
+          RATINGS_SRC: ${{ github.workspace }}/stats/liliz-stats/ratings.json
+        run: |
+          cp content/ratings.json /tmp/ratings.before.json
+          node scripts/sync-ratings.mjs > /dev/null
+          python - <<'EOF'
+          import json, shutil
+          a = json.load(open('/tmp/ratings.before.json')).get('apps')
+          b = json.load(open('content/ratings.json')).get('apps')
+          if a == b:  # only the timestamp moved — not worth a deploy
+              shutil.copy('/tmp/ratings.before.json', 'content/ratings.json')
+          EOF
+          cp content/ratings.json /tmp/ratings.after.json
+
+      - name: Anything to publish?
+        id: diff
+        working-directory: site
+        run: |
+          git add -A content public scripts
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "沒有變動"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"; echo "$(git diff --cached --name-only | wc -l) 個檔案有變動"
+          fi
+
+      - name: Check the site still builds
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: site
+        run: |
+          if ! { npm ci --no-audit --no-fund && npm run content:check && npm run build; } > /tmp/build.log 2>&1; then
+            echo "::error::網站建置失敗，這次不更新 lilizlab.com（紀錄不公開，請在電腦上執行 npm run build 查看）"
+            exit 1
+          fi
+          cp /tmp/ratings.after.json content/ratings.json # the build re-fetches ratings; keep the checked copy
+          echo "建置通過"
+
+      - name: Publish to lilizlab-site
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A content public scripts
+          git commit -q -F /tmp/store-sync-commit.txt
+          git pull --rebase -q origin "$BRANCH"
+          git push -q origin "HEAD:$BRANCH"
+          echo "已推送 → Cloudflare Pages 會自動部署"
