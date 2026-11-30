@@ -1,0 +1,92 @@
+{
+  "_note": "每天排名追蹤的關鍵字（fetch-ranks.mjs 讀這份）。apps 的 key 是 App Store ID；terms 依商店國碼分組。cand 是想測的新詞（還沒放進 App 的 metadata），一樣每天查名次與競爭度。熱度來源：2026-11-20 Apple Ads（見 Claude Doc「全 App ASO 審視」），Qamariya 的詞是 2026-12-01 新加、尚未測熱度。",
+  "apps": {
+    "6831932551": {
+      "name": "Qamariya",
+      "focus": true,
+      "terms": {
+        "us": ["qamariya", "prayer times", "salah tracker", "prayer tracker", "salah", "qibla", "quran", "adhan", "athan", "azan", "muslim", "dhikr", "adhkar", "tasbih", "hijri calendar", "ramadan", "islamic widget", "prayer reminder", "quran audio", "muslim prayer"],
+        "gb": ["prayer times", "salah times", "namaz", "qibla", "salah tracker", "adhan"],
+        "id": ["jadwal sholat", "waktu sholat", "adzan", "kiblat", "al quran", "dzikir", "doa harian", "ramadhan"],
+        "my": ["waktu solat", "solat", "azan", "kiblat", "al quran", "zikir"],
+        "tr": ["namaz vakti", "ezan", "kıble", "kuran", "imsakiye", "tesbih"],
+        "sa": ["مواقيت الصلاة", "الأذان", "القبلة", "القرآن", "أذكار", "تسبيح"],
+        "ae": ["مواقيت الصلاة", "prayer times", "أذان", "qibla"],
+        "fr": ["heure de priere", "horaire priere", "qibla", "coran", "adhan"],
+        "nl": ["gebedstijden", "qibla", "koran"],
+        "uz": ["namoz vaqti", "namoz", "azon", "qibla"]
+      }
+    },
+    "6825728961": {
+      "name": "Catodo",
+      "focus": true,
+      "terms": {
+        "jp": ["catodo", "猫タイマー", "猫日記", "勉強猫", "猫カレンダー", "箱庭", "ほのぼの", "猫育成", "猫飼育", "猫ゲーム", "猫 習慣", "猫 todo", "習慣化", "習慣 アプリ", "タスク管理", "todo"],
+        "us": ["catodo", "cat habit", "cat to do list", "cat sudoku", "self care pet", "cute planner", "cute to do list", "cute timer", "self care game", "productivity game", "pet widget", "cat widget", "cute habit tracker", "habit game", "habit pet", "focus cat", "habit tracker"],
+        "tw": ["catodo", "貓 待辦", "貓咪 養成", "習慣養成", "待辦清單", "番茄鐘", "目標"],
+        "kr": ["힐링", "집중", "물마시기", "고양이"]
+      }
+    },
+    "6831460135": {
+      "name": "不在服務區",
+      "terms": {
+        "tw": ["不在服務區", "海龜湯", "文字遊戲", "劇本殺", "凶宅", "恐怖遊戲", "推理遊戲"],
+        "jp": ["推理", "都市伝説", "ウミガメのスープ", "ホラーゲーム"],
+        "us": ["horror chat", "turtle soup", "text horror game", "chat story"]
+      }
+    },
+    "6833775012": {
+      "name": "星願少女",
+      "terms": {
+        "vn": ["magical girl", "dress up", "game thay đồ", "anime", "phép thuật"],
+        "tw": ["星願少女", "魔法少女", "換裝", "變身"],
+        "jp": ["魔法少女", "変身", "着せ替え"],
+        "us": ["magical girl", "dress up", "starlit city"]
+      }
+    },
+    "6832996795": {
+      "name": "LILIZ BOOTH",
+      "terms": {
+        "us": ["liliz booth", "photo booth", "photobooth", "long distance", "ldr"],
+        "tw": ["photo booth", "拍貼", "貼紙", "拍貼機"],
+        "kr": ["포토부스", "우정"],
+        "id": ["ldr", "photobooth"]
+      }
+    },
+    "6831839988": {
+      "name": "Still Lotus",
+      "terms": {
+        "kr": ["힐링", "불교", "목탁", "염주", "108배", "불경"],
+        "tw": ["心經", "金剛經", "念佛"],
+        "vn": ["niệm phật", "chùa"],
+        "th": ["สวดมนต์"],
+        "jp": ["般若心経"],
+        "us": ["bell", "buddhist"]
+      }
+    },
+    "6832006174": {
+      "name": "GracePath",
+      "terms": {
+        "kr": ["큐티", "기도", "교회", "묵주기도", "천주교", "성당"],
+        "br": ["vela", "salmos", "igreja"],
+        "id": ["lilin", "katolik"],
+        "fr": ["bougie"],
+        "mx": ["rosario", "misa"],
+        "us": ["bible", "prayer"]
+      }
+    },
+    "6826415081": {
+      "name": "Pop! Buddy",
+      "terms": {
+        "tw": ["爆米花"],
+        "us": ["physics", "popcorn"]
+      }
+    },
+    "6831753445": {
+      "name": "PAVRO",
+      "terms": {
+        "us": ["sled", "hybrid fitness", "functional fitness"]
+      }
+    }
+  }
+}

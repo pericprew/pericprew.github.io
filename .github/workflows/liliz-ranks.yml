@@ -1,0 +1,41 @@
+# Daily App Store keyword ranks for stats.lilizlab.com (LILIZ 數據中心 → 成長診斷).
+# Apple's public search API blocks Cloudflare Workers, so GitHub runs it here (public repo = free Actions)
+# and commits liliz-stats/ranks.json + ranks-history.json; the Worker reads them every hour.
+# Keyword list: liliz-stats/keywords.json.
+name: App Store keyword ranks
+
+on:
+  schedule:
+    - cron: "23 21 * * *" # 05:23 Taiwan time (after the 03:41 ratings job)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["liliz-stats/keywords.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: liliz-ranks
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look up keyword ranks
+        run: node liliz-stats/fetch-ranks.mjs
+      - name: Commit snapshot
+        run: |
+          if git diff --quiet -- liliz-stats/ranks.json liliz-stats/ranks-history.json && git ls-files --error-unmatch liliz-stats/ranks.json >/dev/null 2>&1; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add liliz-stats/ranks.json liliz-stats/ranks-history.json
+          git commit -m "liliz-stats: daily keyword ranks"
+          git pull --rebase origin main
+          git push origin HEAD:main
