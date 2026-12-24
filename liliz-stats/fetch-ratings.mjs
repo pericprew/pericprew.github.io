@@ -1,4 +1,4 @@
-// Daily App Store ratings snapshot for stats.lilizlab.com (run by GitHub Actions).
+// 6-hourly App Store ratings snapshot for stats.lilizlab.com (run by GitHub Actions).
 // Apple's public lookup/RSS endpoints block Cloudflare Workers, so this runs on GitHub's servers
 // and writes ratings.json here; the Worker reads it from raw.githubusercontent.com every hour.
 import fs from "node:fs";
@@ -80,6 +80,12 @@ for (const [id, a] of Object.entries(by)) {
     }
   }
   if (list.length) rv[id] = list.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0)).slice(0, MAX_REVIEWS);
+}
+// Apple's review feed sometimes answers empty for an app that does have reviews: keep the last known ones
+let prev = {};
+try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")).rv || {}; } catch {}
+for (const id of Object.keys(by)) {
+  if (!rv[id] && prev[id]?.length && Object.keys(by[id].cc).length) { rv[id] = prev[id]; console.log("kept previous reviews for", id); }
 }
 const rated = Object.values(by).filter(a => Object.keys(a.cc).length).length;
 console.log(`apps with ratings: ${rated}, apps with written reviews: ${Object.keys(rv).length}`);

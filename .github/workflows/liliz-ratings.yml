@@ -1,11 +1,11 @@
-# Daily App Store ratings snapshot for stats.lilizlab.com (LILIZ 數據中心).
+# App Store ratings (every 6 hours) snapshot for stats.lilizlab.com (LILIZ 數據中心).
 # Apple blocks its public rating endpoints for Cloudflare Workers, so GitHub fetches them here
 # (public repo = free Actions) and commits liliz-stats/ratings.json; the Worker reads it hourly.
 name: App Store ratings
 
 on:
   schedule:
-    - cron: "41 19 * * *" # 03:41 Taiwan time
+    - cron: "41 1,7,13,19 * * *" # 03:41, 09:41, 15:41, 21:41 Taiwan time
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add liliz-stats/ratings.json
-          git commit -m "liliz-stats: daily App Store ratings snapshot"
+          git commit -m "liliz-stats: App Store ratings snapshot"
           git pull --rebase origin main
           git push origin HEAD:main
